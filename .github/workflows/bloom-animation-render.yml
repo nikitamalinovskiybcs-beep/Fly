@@ -1,0 +1,157 @@
+name: Render Bloom Energy
+on:
+  push:
+    branches: [bloom-animation-render]
+    paths: ['.github/workflows/bloom-animation-render.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python3 -m venv .venv
+          .venv/bin/pip install Pillow==11.3.0
+      - name: Render and verify
+        run: |
+          cat > bloom_render.py <<'PY'
+          import math, subprocess as sp
+          from PIL import Image, ImageDraw, ImageFont
+          from functools import lru_cache
+          W,H=720,1280
+          C='#080f17'; A='#ffb045'; T='#78ebd5'; F='#f2f6fa'; M='#a9bdca'
+          @lru_cache(None)
+          def font(n,b=False):
+           return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans'+('-Bold' if b else '')+'.ttf',n)
+          def text(d,x,y,s,n,col=F,b=False,a='lt'):
+           d.text((x,y),s,font=font(n,b),fill=col,anchor=a)
+          def ease(x):
+           x=max(0,min(1,x)); return x*x*(3-2*x)
+          def mix(a,b,p):return tuple(x+(y-x)*p for x,y in zip(a,b))
+          prices=[27.45,24.32,23.58,24.02,16.60,16.44,18.47,24.24,36.72,52.94,90.29,132.16,109.24,98.69,151.37,155.67,135.63,290.52,285,270.89,205.81,252.87,289.15,203.17,168.15]
+          P=[(56+i*608/24,910-v*1.35) for i,v in enumerate(prices)]
+          def header(d,a,b):
+           d.rectangle((54,126,110,130),fill=A)
+           text(d,54,155,a,23,A,True)
+           text(d,54,205,b,48,F,True)
+          def chart(d,t):
+           header(d,'BE  /  NEW YORK STOCK EXCHANGE','Bloom Energy')
+           text(d,54,324,'$168,15',91,F,True)
+           text(d,56,440,'Закрытие 23 ноября 2026',27,M)
+           for y in (505,640,775,910):d.line((56,y,664,y),fill='#2b3c49',width=2)
+           k=24*ease((t-.30)/2.8);j=min(23,int(k))
+           tip=mix(P[j],P[j+1],k-j);points=P[:j+1]+[tip]
+           d.polygon(points+[(tip[0],910),(56,910)],fill='#382917')
+           d.line(points,fill=A,width=6)
+           d.ellipse((tip[0]-7,tip[1]-7,tip[0]+7,tip[1]+7),fill=F)
+           text(d,56,941,'НОЯ 2024',21,M)
+           text(d,664,941,'НОЯ 2026',21,M,False,'rt')
+          def racks(d,t):
+           header(d,'ИИ  /  ЭНЕРГИЯ','Питание для ИИ')
+           z=ease((t-.45)/2.5)
+           anchors=[(76+24*j,380+j*25) for j in range(25)]
+           path=[mix(p,q,ease(t/.85)) for p,q in zip(P,anchors)]
+           d.line(path,fill=A if t<.6 else T,width=7)
+           for k in range(8,-1,-1):
+            q=k/9; x=50+263*q; y=357+180*q; h=614*(1-q)+58; w=106*(1-q)+17
+            for left in (x,720-x-w):
+             d.rectangle((left,y,left+w,y+h),fill='#132735',outline='#366278',width=2)
+             for j in range(9):
+              yy=y+14+j*(h-23)/9
+              a=ease(z*10-j*.49-k*.37)
+              r=max(2,round(6*(1-q)))
+              if a>0:d.rectangle((left+8,yy,left+8+r*1.7,yy+r),fill=T if a>.86 else '#287566')
+           text(d,54,1040,'Серверы требуют непрерывного питания',27,M)
+          def box(d,x,y,w,h):
+           d.polygon([(x,y),(x+41,y-25),(x+w+41,y-25),(x+w,y)],fill='#a4c2c5')
+           d.polygon([(x+w,y),(x+w+41,y-25),(x+w+41,y+h-25),(x+w,y+h)],fill='#325363')
+           d.rectangle((x,y,x+w,y+h),fill='#5d8792')
+          def sofc(d,t):
+           header(d,'BLOOM ENERGY  /  SOFC','Как работает модуль')
+           p=ease((t-.7)/2.5)
+           for j in range(5):
+            y=437+j*(37+53*p);box(d,155,y,369,27)
+            if t>4.6:
+             u=(t*.65+j*.12)%1
+             xx=173+333*u
+             d.ellipse((xx-6,y+7,xx+6,y+18),fill=T)
+           phases=[('01  Подача','Природный газ и воздух'),('02  Ячейки','Электричество без горения'),('03  Выход','Ток к серверам. Отвод тепла и CO₂.')]
+           i=min(2,int(t/4))
+           a,b=phases[i]
+           text(d,55,934,a,39,A,True)
+           text(d,56,1002,b,28,F)
+           if i==2:
+            d.line((534,729,623,729,623,891),fill=T,width=4)
+            y=729+162*((t*1.4)%1)
+            d.ellipse((617,y-6,629,y+6),fill=T)
+          def markets(d,t):
+           if t<3:
+            header(d,'НЬЮ-ЙОРК  /  ИЛЛЮСТРАЦИЯ','Bloom Energy в S&P 500')
+            for j in range(14):
+             x=j*55-20;y=412+(j*37)%185
+             d.rectangle((x,y,x+62,1045),fill=['#183243','#1d4151','#254654'][j%3])
+             for k in range(9):
+              if (k+j)%3:d.rectangle((x+8,y+24+k*43,x+16,y+37+k*43),fill='#ad8e69')
+            d.rounded_rectangle((155,406,565,903),radius=36,fill='#102630',outline=T,width=4)
+            text(d,360,468,'BLOOM ENERGY',32,F,True,'mt')
+            text(d,360,570,'NYSE: BE',43,A,True,'mt')
+            text(d,360,697,'S&P 500',51,T,True,'mt')
+           else:
+            header(d,'III КВАРТАЛ 2026  /  GAAP','Результаты квартала')
+            text(d,55,365,'ВЫРУЧКА',28,M,True)
+            text(d,55,414,'$1,236 млрд',67,F,True)
+            text(d,55,500,'+138,1% год к году',34,T,True)
+            p=ease((t-3.1)/.95)
+            d.rectangle((55,565,55+220*p,584),fill='#426075')
+            d.rectangle((55,606,55+523*p,625),fill='#6ac7ff')
+            d.line((55,695,665,695),fill='#324855',width=2)
+            text(d,55,745,'ЧИСТАЯ ПРИБЫЛЬ',28,M,True)
+            text(d,55,798,'$250,3 млн',65,F,True)
+            text(d,55,897,'Прибыль акционеров',27,T)
+          def orbit(d,t):
+           e=ease(t/1.05)
+           for k in range(90):
+            x=(k*173+19)%720;y=(k*319+91)%760
+            d.ellipse((x,y,x+1+k%2,y+1+k%2),fill='#648092')
+           earth=[(x,781-143*(1-((x-360)/400)**2)) for x in range(0,721,30)]
+           path=[mix(p,q,e) for p,q in zip(P,earth)]
+           if t>=.9:
+            d.polygon(earth+[(720,1280),(0,1280)],fill='#163b58')
+            for j in range(3):
+             d.line([(x,y+j*4+1) for x,y in earth],fill=['#b1ecfb','#5396c3','#285275'][j],width=3)
+           else:d.line(path,fill=A if t<.5 else T,width=5)
+           if t>=1:
+            text(d,360,922,'Космос ближе,',53,F,False,'mt')
+            text(d,360,994,'чем вы думали',53,F,False,'mt')
+          def render(n):
+           t=n/24; im=Image.new('RGB',(W,H),C);d=ImageDraw.Draw(im)
+           if t<5:chart(d,t)
+           elif t<12:racks(d,t-5)
+           elif t<24:sofc(d,t-12)
+           elif t<36:markets(d,t-24)
+           else:orbit(d,t-36)
+           if t>40.58:im=Image.blend(im,Image.new('RGB',im.size),ease((t-40.58)/.42))
+           return im
+          enc=sp.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','720x1280','-r','24','-i','-','-vf','scale=1080:1920:flags=lanczos','-an','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart','Bloom_Energy_Rebuilt_41s.mp4'],stdin=sp.PIPE)
+          for n in range(984):enc.stdin.write(render(n).tobytes())
+          enc.stdin.close()
+          if enc.wait():raise SystemExit('FFmpeg failed')
+          for sec in (4,10,18,28,33,39):render(sec*24).resize((360,640)).save(f'qa-{sec:02}.jpg',quality=90)
+          PY
+          .venv/bin/python -m py_compile bloom_render.py
+          .venv/bin/python bloom_render.py
+          ffprobe -v error -show_streams -show_format -of json Bloom_Energy_Rebuilt_41s.mp4 > media.json
+          .venv/bin/python -c 'import json; d=json.load(open("media.json")); s=d["streams"]; assert len(s)==1 and s[0]["codec_name"]=="h264" and (s[0]["width"],s[0]["height"],int(s[0]["nb_frames"]))==(1080,1920,984) and float(d["format"]["duration"])==41'
+          ffmpeg -v error -i Bloom_Energy_Rebuilt_41s.mp4 -f null -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bloom-Energy-Rebuilt-41s
+          path: |
+            Bloom_Energy_Rebuilt_41s.mp4
+            qa-*.jpg
+            media.json
+          if-no-files-found: error
