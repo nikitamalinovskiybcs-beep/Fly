@@ -12,7 +12,17 @@
   "original_11node_AICS": null,
   "no_trades": true,
   "original_v55_forecast_snapshots": [],
-  "observed_sp500_month_closes": [],
+  "observed_sp500_month_closes": [
+    {
+      "month": "2026-11",
+      "market_close_date": "2026-11-30",
+      "retrieved_at_utc": "2026-12-12T12:29:48.125221+00:00",
+      "source_uri": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500",
+      "source_sha256": "cd00d7ea62e190702b45c006879e56c77e4aa45378a2b1f4c07a3b3034bd8afa",
+      "sp500_close": 7344.73,
+      "independently_verified_first_publication_PIT": false
+    }
+  ],
   "notes": [
     "Deliberately EMPTY. Historical 2024–2026 observations may not be backfilled as prospective forecasts.",
     "Append complete V55 prospective source snapshots and separately observed actual month-close source receipts as they become available.",
