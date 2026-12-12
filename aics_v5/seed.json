@@ -1,0 +1,120 @@
+{
+  "base": {
+    "ust": "52.725705",
+    "repo": "15.0",
+    "equity": "14.285714",
+    "power": "37.5",
+    "semis": "80.3482",
+    "spv": "63.206897",
+    "private_credit": "33.333333",
+    "insurers": "1.039448",
+    "neoclouds": "89.833586",
+    "hyperscalers": "13.086672",
+    "ai_demand": "0",
+    "date": "2026-12-04",
+    "equity_date": "2026-11-30",
+    "power_public_cutoff": "2026-10-05",
+    "semi_publication": "2026-11-24",
+    "spv_public_cutoff": "2026-11-13"
+  },
+  "events": [
+    {
+      "key": "KBW",
+      "available": "2026-12-11",
+      "expires": "2026-12-15",
+      "value": "21",
+      "unit": "drawdown_lower_bound_pct",
+      "limit": "20",
+      "source": "https://www.wsj.com/livecoverage/stock-market-cpi-report-inflation-12-10-2026/card/bank-stocks-enter-bear-market-territory-uPtr5E57oQ6aQbQtLMIA"
+    },
+    {
+      "key": "Oracle",
+      "available": "2026-12-11",
+      "expires": "2026-12-18",
+      "value": "356",
+      "unit": "Nov_5Y_CDS_bp",
+      "limit": "300",
+      "source": "https://securities.miraeasset.com/bbs/download/2148933.pdf?attachmentId=2148933#page=7"
+    },
+    {
+      "key": "CoreWeave",
+      "available": "2026-12-11",
+      "expires": "2026-12-18",
+      "value": "1314",
+      "unit": "Nov_5Y_CDS_bp",
+      "limit": "1000",
+      "source": "https://securities.miraeasset.com/bbs/download/2148933.pdf?attachmentId=2148933#page=7"
+    },
+    {
+      "key": "Nscale",
+      "available": "2026-12-11",
+      "expires": "2026-12-25",
+      "value": "1",
+      "unit": "financing_pause",
+      "limit": "1",
+      "source": "https://www.reuters.com/business/dell-shares-slide-nscale-financing-woes-put-ai-data-center-project-hold-2026-12-11/"
+    },
+    {
+      "key": "H100",
+      "available": "2026-12-11",
+      "expires": "2026-12-14",
+      "value": "13.8",
+      "unit": "rental_decline_30d_pct",
+      "limit": "10",
+      "source": "https://data.ornn.com/gpu-cloud-price-comparison"
+    }
+  ],
+  "corporate": {
+    "Microsoft": [
+      20.281,
+      44.228,
+      195.878,
+      135.921,
+      4.391,
+      5.005,
+      27.028,
+      17.516,
+      364.6
+    ],
+    "Amazon": [
+      55.783,
+      58.443,
+      168.3,
+      215.192,
+      7.207,
+      1.866,
+      0,
+      0,
+      164.922
+    ],
+    "Meta": [
+      11.222,
+      71.227,
+      133.087,
+      104.438,
+      2.747,
+      3.692,
+      5.413333333333333,
+      0,
+      355.73
+    ],
+    "Alphabet": [
+      56.334,
+      208.764,
+      179.551,
+      159.804,
+      1.016,
+      1.053,
+      10.88933333333333,
+      0,
+      130.5
+    ]
+  },
+  "node_dates": {
+    "private_credit": "2026-11-05",
+    "insurers": "2026-11-05",
+    "neoclouds": "2026-11-13",
+    "hyperscalers": "2026-10-30",
+    "ai_demand": "2026-09-03"
+  }
+}
